@@ -1,5 +1,6 @@
 ---
 import { locationLinks, type Destination } from '../data/destinations';
+import { itineraries, itineraryPath } from '../data/itineraries';
 import { destinationPhotos } from '../data/destination-photos';
 import { destinationVisits } from '../data/destination-visits';
 import type { Locale } from '../data/i18n';
@@ -9,6 +10,7 @@ const { place, locale } = Astro.props;
 const en = locale === 'en';
 const { map, directions } = locationLinks(place);
 const content = place[locale];
+const itinerary = itineraries.find((route) => route.stopSlugs.includes(place.slug));
 const photo = destinationPhotos[place.slug];
 const city = place.area.startsWith('Pontianak');
 const kind = {
@@ -42,6 +44,7 @@ const faq = [
     {visit?.operator && <p class="mt-2"><strong>{en ? 'Management' : 'Pengelola'}</strong> · {visit.operator}{visit.managementSource && <> · <a href={visit.managementSource} class="underline">{en ? 'Management source' : 'Sumber pengelolaan'}</a></>}</p>}
     <p class="mt-2"><a class="underline" href={place.source}>{en ? 'Destination information and local reference' : 'Informasi destinasi dan rujukan setempat'}</a></p>
   </section>
+  {itinerary && <aside class="card p-5"><strong>{en ? 'Suggested itinerary' : 'Saran rute'}</strong><p class="mt-2"><a class="underline" href={itineraryPath(locale, itinerary.slug)}>{itinerary[locale].title}</a></p></aside>}
   {photo && <figure>
     <img class="w-full rounded-2xl" src={photo.path} alt={(en ? 'View of ' : 'Pemandangan ') + place.name} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
     <figcaption class="mt-2 text-sm text-ink/65">{place.name} · <a class="underline" href={photo.source}>{photo.credit}</a></figcaption>

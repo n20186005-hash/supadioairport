@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { destinationPhotos } from '../data/destination-photos';
+import { locationLinks, nearbyPaths } from '../data/destinations';
+import { itineraryPath, itineraryStops, type itineraries } from '../data/itineraries';
+import type { Locale } from '../data/i18n';
+
+interface Props { itinerary: typeof itineraries[number]; locale: Locale }
+const { itinerary, locale } = Astro.props;
+const en = locale === 'en';
+const copy = itinerary[locale];
+const stops = itineraryStops(itinerary, locale);
+const first = stops[0].place;
+const photo = destinationPhotos[first.slug];
+const isCity = itinerary.slug === 'pontianak-kapuas';
+const transferLinks = stops.slice(1).map(({ place }, index) => {
+  const mode = isCity && index === 0 ? 'walking' : 'driving';
+  const params = new URLSearchParams({
+    api: '1', origin: stops[index].place.query, destination: place.query, travelmode: mode,
+  });
+  const label = mode === 'walking'
+    ? (en ? 'Walk to the next stop' : 'Jalan kaki ke tujuan berikutnya')
+    : (en ? 'Drive to the next stop' : 'Rute mobil ke tujuan berikutnya');
+  return { href: 'https://www.google.com/maps/dir/?' + params, label };
+});
+---
+<BaseLayout locale={locale} pageKey="nearby" title={copy.title} description={copy.description} image={photo?.path ?? null}
+  alternatePaths={{ id: itineraryPath('id', itinerary.slug), en: itineraryPath('en', itinerary.slug) }}>
+  <main id="konten" class="container-site max-w-4xl py-12">
+    <nav aria-label={en ? 'Breadcrumb' : 'Jejak navigasi'} class="text-sm text-ink/65">
+      <a class="underline" href={nearbyPaths[locale]}>{en ? 'Nearby attractions' : 'Wisata sekitar'}</a>
+    </nav>
+    <h1 class="mt-6 text-4xl font-black tracking-tight md:text-5xl">{copy.title}</h1>
+    <p class="mt-5 text-lg leading-8">{copy.description}</p>
+    <section class="card mt-6 p-6">
+      <h2 class="text-2xl font-extrabold">{en ? 'Getting started' : 'Sebelum berangkat'}</h2>
+      <p class="mt-3 font-bold">{copy.duration}</p>
+      <p class="mt-3 leading-7">{copy.arrival}</p>
+      <a class="mt-3 inline-block underline" href={locationLinks(first).directions}>{copy.start}</a>
+    </section>
+    {photo && <figure class="mt-8">
+      <img class="w-full rounded-2xl" src={photo.path} alt={first.name} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+      <figcaption class="mt-2 text-sm text-ink/65">{first.name} · <a class="underline" href={photo.source}>{photo.credit}</a></figcaption>
+    </figure>}
+    <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{en ? 'Stops and suggested time' : 'Urutan kunjungan dan saran waktu'}</h2>
+      <ol class="mt-5 list-decimal space-y-4 pl-6 marker:font-extrabold">
+        {stops.map(({ place, href, stay, description }, index) => <li class="card p-5">
+          <h3 class="text-xl font-extrabold"><a class="underline" href={href}>{place.name}</a></h3>
+          <p class="mt-2 text-sm font-bold">{stay} {en ? 'minutes' : 'menit'}</p>
+          <p class="mt-2 leading-7">{description}</p>
+          <a class="mt-2 inline-block underline" href={locationLinks(place).map}>Google Maps · {place.name}</a>
+          {transferLinks[index] && <a class="mt-2 block underline" href={transferLinks[index].href}>{transferLinks[index].label}</a>}
+        </li>)}
+      </ol>
+    </section>
+    <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{en ? 'Getting back' : 'Perjalanan pulang'}</h2>
+      <p class="mt-3 leading-7">{copy.returnTrip}</p>
+      <a class="mt-2 inline-block underline" href={`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(stops[2].place.query)}&destination=Bandara%20Supadio%2C%20Kubu%20Raya`}>
+        {en ? 'Directions from the final stop to Supadio' : 'Rute dari tujuan terakhir ke Supadio'}
+      </a>
+    </section>
+    <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{en ? 'If you need to shorten the trip' : 'Jika waktu terbatas'}</h2>
+      <p class="mt-3 leading-7">{copy.fallback}</p>
+    </section>
+    <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{en ? 'Visitor information sources' : 'Sumber informasi kunjungan'}</h2>
+      <ul class="mt-3 space-y-2">{itinerary.sources.map((source) => <li><a class="underline" href={source.url}>{source.name}</a></li>)}</ul>
+    </section>
+  </main>
+</BaseLayout>
