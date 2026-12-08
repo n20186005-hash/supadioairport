@@ -1,0 +1,86 @@
+---
+import { locationLinks, type Destination } from '../data/destinations';
+import { destinationPhotos } from '../data/destination-photos';
+import { destinationVisits } from '../data/destination-visits';
+import type { Locale } from '../data/i18n';
+
+interface Props { place: Destination; locale: Locale }
+const { place, locale } = Astro.props;
+const en = locale === 'en';
+const { map, directions } = locationLinks(place);
+const content = place[locale];
+const photo = destinationPhotos[place.slug];
+const city = place.area.startsWith('Pontianak');
+const kind = {
+  monument: ['Monumen', 'Monument'], park: ['Rekreasi', 'Recreation'],
+  worship: ['Situs religi', 'Religious site'], museum: ['Budaya dan sejarah', 'Culture and history'],
+  market: ['Belanja dan kuliner', 'Shopping and food'], water: ['Tepi air', 'Waterside'],
+}[place.kind][en ? 1 : 0];
+const access = place.kind === 'worship'
+  ? (en ? 'Ask the caretaker about visiting times and access during services.' : 'Tanyakan waktu kunjungan dan akses saat ibadah kepada pengurus.')
+  : (en ? 'Check the destination listing for opening hours and any admission or activity fees before leaving.' : 'Cek jam buka serta biaya masuk atau kegiatan pada laman tujuan sebelum berangkat.');
+const visit = destinationVisits[place.slug];
+const rating = visit?.rating;
+const format = (value: number) => value.toLocaleString(en ? 'en' : 'id-ID');
+const practical = city
+  ? (en ? 'Take a taxi or booked car to the address below. For a visit before a flight, arrange a pickup at the same entrance before starting.' : 'Gunakan taksi atau mobil yang dipesan ke alamat di bawah. Jika berkunjung sebelum terbang, atur penjemputan di pintu masuk yang sama sebelum mulai.')
+  : (en ? 'Arrange a round trip from Supadio, especially if your destination involves a village road or a boat transfer. Confirm the return pickup point before setting out.' : 'Atur kendaraan pulang-pergi dari Supadio, terutama bila tujuan melewati jalan desa atau memerlukan sambungan perahu. Sepakati titik jemput pulang sebelum berangkat.');
+const faq = [
+  [en ? 'Where should I set my drop-off pin?' : 'Di mana titik turun yang tepat?', place.address + ', ' + place.area + '.'],
+  [en ? 'What should I look for first?' : 'Apa yang sebaiknya dilihat dahulu?', content.tip],
+  [en ? 'What should I check before leaving?' : 'Apa yang perlu dicek sebelum berangkat?', access],
+  [en ? 'How do I get back to Supadio?' : 'Bagaimana cara kembali ke Supadio?', practical],
+  [en ? 'Where should I stay for this stop?' : 'Di mana sebaiknya menginap?', city
+    ? (en ? 'Choose central Pontianak for a city itinerary or the Arteri Supadio corridor for an early flight.' : 'Pilih pusat Pontianak untuk agenda kota atau koridor Arteri Supadio untuk penerbangan pagi.')
+    : (en ? 'Base yourself along Arteri Supadio when flying early. For a longer village visit, arrange a car in advance.' : 'Pilih koridor Arteri Supadio bila terbang pagi. Untuk kunjungan desa yang lebih lama, pesan mobil terlebih dahulu.')],
+];
+---
+<section class="mt-10 space-y-8">
+  <section>
+    <h2 class="text-2xl font-extrabold">{en ? 'About' : 'Tentang'} {place.name}</h2>
+    <p class="mt-3 leading-8">{content.intro}</p>
+    {visit?.operator && <p class="mt-2"><strong>{en ? 'Management' : 'Pengelola'}</strong> · {visit.operator}{visit.managementSource && <> · <a href={visit.managementSource} class="underline">{en ? 'Management source' : 'Sumber pengelolaan'}</a></>}</p>}
+    <p class="mt-2"><a class="underline" href={place.source}>{en ? 'Destination information and local reference' : 'Informasi destinasi dan rujukan setempat'}</a></p>
+  </section>
+  {photo && <figure>
+    <img class="w-full rounded-2xl" src={photo.path} alt={(en ? 'View of ' : 'Pemandangan ') + place.name} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+    <figcaption class="mt-2 text-sm text-ink/65">{place.name} · <a class="underline" href={photo.source}>{photo.credit}</a></figcaption>
+  </figure>}
+  <section class="card p-6">
+    <h2 class="text-2xl font-extrabold">{en ? 'Visitor information' : 'Informasi kunjungan'}</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-[10rem_1fr]">
+      <dt class="font-bold">{en ? 'Address or entrance' : 'Alamat atau pintu masuk'}</dt><dd>{place.address}, {place.area}</dd>
+      <dt class="font-bold">{en ? 'Type' : 'Jenis'}</dt><dd>{kind}</dd>
+      {visit?.hours && <><dt class="font-bold">{en ? 'Opening hours' : 'Jam buka'}</dt><dd>{visit.hours[locale]}</dd></>}
+      {visit?.admission && <><dt class="font-bold">{en ? 'Admission' : 'Tiket masuk'}</dt><dd>{visit.admission[locale]}</dd></>}
+      <dt class="font-bold">{en ? 'Before you go' : 'Sebelum berangkat'}</dt><dd>{access}</dd>
+    </dl>
+    {visit?.source && <p class="mt-4 text-sm"><a class="underline" href={visit.source}>{en ? 'Source for visitor information' : 'Sumber informasi kunjungan'}</a></p>}
+  </section>
+  <section>
+    <h2 class="text-2xl font-extrabold">{en ? 'Getting there from Supadio' : 'Cara ke lokasi dari Supadio'}</h2>
+    <p class="mt-3 leading-8">{practical}</p>
+    <a class="mt-2 inline-block underline" href={directions}>{en ? 'Directions from the airport' : 'Rute dari bandara'}</a>
+  </section>
+  <section>
+    <h2 class="text-2xl font-extrabold">{en ? 'What to see and photograph' : 'Yang bisa dilihat dan difoto'}</h2>
+    <ol class="mt-4 list-decimal space-y-2 pl-5">
+      <li>{en ? 'Start at the entrance or drop-off point for' : 'Mulai dari pintu masuk atau titik turun'} {place.name}.</li>
+      <li>{content.tip}</li>
+      <li>{en ? 'Return to the pickup point agreed with your driver.' : 'Kembali ke titik penjemputan yang disepakati dengan pengemudi.'}</li>
+    </ol>
+  </section>
+  <section>
+    <h2 class="text-2xl font-extrabold">{en ? 'Visitor ratings and map' : 'Ulasan pengunjung dan peta'}</h2>
+    {rating && <p class="mt-3"><strong>{format(rating.score)}/5 · {rating.rounded && (en ? 'about ' : 'sekitar ')}{format(rating.reviews)} {en ? 'reviews' : 'ulasan'}</strong><br />
+      <a class="underline" href={rating.source}>{en ? 'Google Maps snapshot via Jawa Pos' : 'Cuplikan Google Maps via Jawa Pos'} · {rating.date[locale]}</a>
+    </p>}
+    <p class="mt-3"><a class="underline" href={map}>{en ? 'Find reviews and the location on Google Maps' : 'Lihat ulasan dan lokasi di Google Maps'} · {place.name}</a></p>
+  </section>
+  <section>
+    <h2 class="text-2xl font-extrabold">{en ? 'Questions before visiting' : 'Pertanyaan sebelum berkunjung'}</h2>
+    <div class="mt-4 space-y-3">
+      {faq.map(([q, a]) => <details class="card p-5"><summary class="cursor-pointer font-extrabold">{q}</summary><p class="mt-3 leading-7">{a}</p></details>)}
+    </div>
+  </section>
+</section>

@@ -1,0 +1,9 @@
+---
+import DestinationPage from '../../../components/DestinationPage.astro';
+import { destinations } from '../../../data/destinations';
+export function getStaticPaths() {
+  return destinations.map((place) => ({ params: { slug: place.slug }, props: { place } }));
+}
+const { place } = Astro.props;
+---
+<DestinationPage locale="en" place={place} />

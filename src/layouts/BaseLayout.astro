@@ -5,12 +5,12 @@ import Footer from '../components/Footer.astro';
 import { siteName, withSiteName } from '../data/site';
 import { getLocalizedPath, shellCopy, type Locale, type PageKey } from '../data/i18n';
 
-interface Props { title: string; description: string; image?: string; noIndex?: boolean; hideHeader?: boolean; locale?: Locale; pageKey?: PageKey; alternatePaths?: { id?: string; en?: string }; }
+interface Props { title: string; description: string; image?: string | null; noIndex?: boolean; hideHeader?: boolean; locale?: Locale; pageKey?: PageKey; alternatePaths?: { id?: string; en?: string }; }
 const { title, description, image = '/images/supadio-aircraft.webp', hideHeader = false, locale = 'id', pageKey, noIndex = false, alternatePaths } = Astro.props;
 const copy = shellCopy[locale];
 const finalTitle = pageKey === 'home' ? title : withSiteName(title, locale);
 const canonical = Astro.site && !noIndex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const absoluteImage = Astro.site ? new URL(image, Astro.site).href : image;
+const absoluteImage = image && Astro.site ? new URL(image, Astro.site).href : image;
 const alternateId = !noIndex && Astro.site && (alternatePaths?.id || (pageKey ? getLocalizedPath(pageKey, 'id') : undefined))
   ? new URL(alternatePaths?.id || getLocalizedPath(pageKey!, 'id'), Astro.site).href
   : undefined;
@@ -41,7 +41,7 @@ const alternateEn = !noIndex && Astro.site && (alternatePaths?.en || (pageKey ? 
     <meta name="twitter:description" content={description} />
     <meta property="og:site_name" content={siteName[locale]} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={absoluteImage} />
+    {absoluteImage && <meta property="og:image" content={absoluteImage} />}
     {canonical && <meta property="og:url" content={canonical} />}
     {alternateId && <link rel="alternate" hreflang="id-ID" href={alternateId} />}
     {alternateEn && <link rel="alternate" hreflang="en" href={alternateEn} />}
@@ -49,7 +49,7 @@ const alternateEn = !noIndex && Astro.site && (alternatePaths?.en || (pageKey ? 
   </head>
   <body>
     <a href="#konten" class="skip-link">{locale === "en" ? "Skip to content" : "Lewati ke konten"}</a>
-    {!hideHeader && <Header locale={locale} pageKey={pageKey ?? 'home'} />}
+    {!hideHeader && <Header locale={locale} pageKey={pageKey ?? 'home'} alternatePath={locale === 'en' ? alternatePaths?.id : alternatePaths?.en} />}
     <slot />
     <Footer locale={locale} pageKey={pageKey} />
     <div id="cookie-banner" class="fixed inset-x-4 bottom-4 z-50 mx-auto hidden max-h-[calc(100svh-2rem)] overflow-auto max-w-3xl rounded-2xl border border-white/10 bg-night p-5 text-white shadow-2xl" role="region" aria-label={copy.cookieBanner.regionLabel}>

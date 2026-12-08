@@ -1,12 +1,13 @@
 export type Locale = 'id' | 'en';
-export type PageKey = 'home' | 'privacy' | 'terms' | 'cookies' | 'topics';
+export type PageKey = 'home' | 'privacy' | 'terms' | 'cookies' | 'topics' | 'nearby';
 
 export const localizedPaths: Record<PageKey, Record<Locale, string>> = {
   home: { id: '/', en: '/en/' },
   privacy: { id: '/kebijakan-privasi/', en: '/en/privacy-policy/' },
   terms: { id: '/ketentuan-layanan/', en: '/en/terms-of-use/' },
   cookies: { id: '/pengaturan-cookie/', en: '/en/cookie-settings/' },
-  topics: { id: '/topik/', en: '/en/topic/' }
+  topics: { id: '/topik/', en: '/en/topic/' },
+  nearby: { id: '/sekitar/', en: '/en/nearby/' }
 };
 
 export function getAlternateLocale(locale: Locale): Locale {

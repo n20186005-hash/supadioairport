@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { destinationPath, destinations, topicDestinations } from '../data/destinations';
+import type { Locale } from '../data/i18n';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const en = locale === 'en';
+const title = en ? 'Places to visit from Supadio Airport' : 'Tempat wisata dari Bandara Supadio';
+const intro = en ? 'Explore Pontianak or plan a longer trip to the gardens, villages and coast of Kubu Raya.' : 'Jelajahi Pontianak atau rencanakan perjalanan lebih panjang ke taman, desa dan pesisir Kubu Raya.';
+const groups = [
+  { title: 'Pontianak', places: destinations.filter((place) => place.area.startsWith('Pontianak')) },
+  { title: 'Kubu Raya', places: destinations.filter((place) => !place.area.startsWith('Pontianak')) },
+];
+---
+<BaseLayout locale={locale} pageKey="nearby" title={title} description={intro}>
+  <main id="konten" class="container-site max-w-4xl py-12">
+    <h1 class="text-4xl font-black tracking-tight md:text-5xl">{title}</h1>
+    <p class="mt-5 text-lg leading-8">{intro}</p>
+    {groups.map((group) => <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{group.title}</h2>
+      <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+        {group.places.map((place) => <li class="card p-5"><a class="font-bold underline" href={destinationPath(locale, place.slug)}>{place.name}</a><p class="mt-2 text-sm leading-6">{place[locale].intro}</p></li>)}
+      </ul>
+    </section>)}
+    <section class="mt-10">
+      <h2 class="text-2xl font-extrabold">{en ? 'More Pontianak landmarks' : 'Ikon Pontianak lainnya'}</h2>
+      <ul class="mt-4 space-y-2">{topicDestinations.map((p) => <li><a class="underline" href={`${en ? '/en/topic/' : '/topik/'}${p.slug}/`}>{p.name}</a></li>)}</ul>
+    </section>
+  </main>
+</BaseLayout>
