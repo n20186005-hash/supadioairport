@@ -2,7 +2,7 @@
 import { locationLinks, type Destination } from '../data/destinations';
 import { itineraries, itineraryPath } from '../data/itineraries';
 import { destinationPhotos } from '../data/destination-photos';
-import { destinationVisits } from '../data/destination-visits';
+import { destinationVisits, googleTravelRatings } from '../data/destination-visits';
 import type { Locale } from '../data/i18n';
 
 interface Props { place: Destination; locale: Locale }
@@ -22,8 +22,15 @@ const access = place.kind === 'worship'
   ? (en ? 'Ask the caretaker about visiting times and access during services.' : 'Tanyakan waktu kunjungan dan akses saat ibadah kepada pengurus.')
   : (en ? 'Check the destination listing for opening hours and any admission or activity fees before leaving.' : 'Cek jam buka serta biaya masuk atau kegiatan pada laman tujuan sebelum berangkat.');
 const visit = destinationVisits[place.slug];
-const rating = visit?.rating;
+const historicalRating = visit?.rating;
+const travelRating = googleTravelRatings[place.slug];
 const format = (value: number) => value.toLocaleString(en ? 'en' : 'id-ID');
+const ratings = [
+  { value: travelRating, source: en ? 'Google Travel search snapshot' : 'Cuplikan pencarian Google Travel',
+    dateLabel: en ? 'Checked' : 'Ditinjau' },
+  { value: historicalRating, source: en ? 'Historical Google Maps snapshot via Jawa Pos' : 'Cuplikan historis Google Maps via Jawa Pos',
+    dateLabel: en ? 'Published' : 'Terbit' },
+];
 const practical = city
   ? (en ? 'Take a taxi or booked car to the address below. For a visit before a flight, arrange a pickup at the same entrance before starting.' : 'Gunakan taksi atau mobil yang dipesan ke alamat di bawah. Jika berkunjung sebelum terbang, atur penjemputan di pintu masuk yang sama sebelum mulai.')
   : (en ? 'Arrange a round trip from Supadio, especially if your destination involves a village road or a boat transfer. Confirm the return pickup point before setting out.' : 'Atur kendaraan pulang-pergi dari Supadio, terutama bila tujuan melewati jalan desa atau memerlukan sambungan perahu. Sepakati titik jemput pulang sebelum berangkat.');
@@ -75,9 +82,10 @@ const faq = [
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'Visitor ratings and map' : 'Ulasan pengunjung dan peta'}</h2>
-    {rating && <p class="mt-3"><strong>{format(rating.score)}/5 · {rating.rounded && (en ? 'about ' : 'sekitar ')}{format(rating.reviews)} {en ? 'reviews' : 'ulasan'}</strong><br />
-      <a class="underline" href={rating.source}>{en ? 'Google Maps snapshot via Jawa Pos' : 'Cuplikan Google Maps via Jawa Pos'} · {rating.date[locale]}</a>
-    </p>}
+    {ratings.map(({ value, source, dateLabel }) => value && <p class="mt-3">
+      <strong>{format(value.score)}/5 · {value.rounded && (en ? 'about ' : 'sekitar ')}{format(value.reviews)} {en ? 'reviews' : 'ulasan'}</strong><br />
+      <a class="underline" href={value.source}>{source}</a> · {dateLabel} {value.date[locale]}
+    </p>)}
     <p class="mt-3"><a class="underline" href={map}>{en ? 'Find reviews and the location on Google Maps' : 'Lihat ulasan dan lokasi di Google Maps'} · {place.name}</a></p>
   </section>
   <section>

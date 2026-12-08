@@ -68,10 +68,26 @@ export function destinationPath(locale: Locale, slug: string) {
   return nearbyPaths[locale] + slug + '/';
 }
 
+// Place links tied to named records in the destination references.
+const mapListings: Partial<Record<string, string>> = {
+  // https://tempatasik.id/wisata/12-tempat-wisata-di-pontianak/
+  'taman-digulis': 'https://maps.google.com/?cid=15975954651024169219',
+  'arboretum-sylva': 'https://maps.google.com/?cid=12698312324653696837',
+  'rumah-radakng': 'https://maps.google.com/?cid=3050152363781874283',
+  'tugu-khatulistiwa': 'https://maps.google.com/?cid=10779808676618084392',
+  'keraton-kadriyah': 'https://maps.google.com/?cid=3465818306279913340',
+  'kapuas-waterfront': 'https://maps.google.com/?cid=11385075148240378723',
+  // Named Google review links on the matching Wanderlog place profiles.
+  'aloe-vera-center': 'https://www.google.com/maps/place/@0.001282,109.361632,17z/data=!4m10!3m9!1s0x2e1d588019a32035:0x7f61c818b0abf0f9!5m2!4m1!1i2!8m2!3d0.001282!4d109.361632!9m1!1b1',
+  'rumah-adat-melayu': 'https://www.google.com/maps/place/@-0.045851,109.321006,17z/data=!4m10!3m9!1s0x2e1d590fbbadc72d:0x995b3597f75b1ce2!5m2!4m1!1i2!8m2!3d-0.045851!4d109.321006!9m1!1b1',
+  'vihara-karaniya-metta': 'https://www.google.com/maps/place/@-0.023669,109.342185,17z/data=!4m10!3m9!1s0x2e1d585b31935cd3:0x117ca9cbf403b813!5m2!4m1!1i2!8m2!3d-0.023669!4d109.342185!9m1!1b1',
+  'katedral-santo-yoseph': 'https://www.google.com/maps/place/@-0.027262,109.338198,17z/data=!4m10!3m9!1s0x2e1d585096004cfb:0x970b0a544ceba22f!5m2!4m1!1i2!8m2!3d-0.027262!4d109.338198!9m1!1b1',
+};
+
 export function locationLinks(place: Destination) {
   const query = encodeURIComponent(place.query);
   return {
-    map: 'https://www.google.com/maps/search/?api=1&query=' + query,
+    map: mapListings[place.slug] ?? 'https://www.google.com/maps/search/?api=1&query=' + query,
     directions: 'https://www.google.com/maps/dir/?api=1&origin=Bandara%20Supadio%2C%20Kubu%20Raya&destination=' + query,
   };
 }
