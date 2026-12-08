@@ -222,5 +222,12 @@ export const destinationPhotos: Record<string, { path: string; width: number; he
     "height": 528,
     "source": "https://pontianakpost.jawapos.com/pro-bisnis/2310100018/taman-agrowisata-rekadena-kini-ada-camp-groundnya",
     "credit": "Pontianak Post"
+  },
+  "rumah-betang-ambawang": {
+    "path": "/images/nearby/rumah-betang-ambawang.webp",
+    "width": 480,
+    "height": 640,
+    "source": "https://repository.untan.ac.id/3962/1/Cover-Bab1_E1011151044.pdf#page=22",
+    "credit": "Alfianus Julianto · Universitas Tanjungpura (2023)"
   }
 };

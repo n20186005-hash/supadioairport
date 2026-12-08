@@ -1,6 +1,8 @@
 ---
 import { locationLinks, type Destination } from '../data/destinations';
 import { itineraries, itineraryPath } from '../data/itineraries';
+import { destinationFieldGuides } from '../data/destination-field-guides';
+import { destinationStewardship } from '../data/destination-stewardship';
 import { destinationPhotos } from '../data/destination-photos';
 import { destinationVisits, googleTravelRatings } from '../data/destination-visits';
 import type { Locale } from '../data/i18n';
@@ -8,7 +10,9 @@ import type { Locale } from '../data/i18n';
 interface Props { place: Destination; locale: Locale }
 const { place, locale } = Astro.props;
 const en = locale === 'en';
-const { map, directions } = locationLinks(place);
+const { map, listing, directions } = locationLinks(place);
+const guide = destinationFieldGuides[place.slug]?.[locale];
+const stewardship = destinationStewardship[place.slug];
 const content = place[locale];
 const itinerary = itineraries.find((route) => route.stopSlugs.includes(place.slug));
 const photo = destinationPhotos[place.slug];
@@ -45,10 +49,16 @@ const faq = [
 ];
 ---
 <section class="mt-10 space-y-8">
-  <section>
+  <section id="about-destination" class:list={guide && "card p-6"}>
     <h2 class="text-2xl font-extrabold">{en ? 'About' : 'Tentang'} {place.name}</h2>
     <p class="mt-3 leading-8">{content.intro}</p>
+    {stewardship && <><p class="mt-2 leading-7"><strong>{en ? 'Management' : 'Pengelolaan'}</strong> · {stewardship[locale]}</p>
+      <p class="mt-2"><a href={stewardship.source} class="underline">{en ? 'Stewardship reference' : 'Rujukan pengelolaan'}</a></p></>}
+    {guide && !stewardship && !visit?.operator && <p class="mt-2 leading-7"><strong>{en ? 'Visitor information' : 'Informasi pengunjung'}</strong> · {place.kind === 'worship'
+      ? (en ? 'For entry and photography, follow the instructions of the site caretakers.' : 'Untuk akses dan foto, ikuti arahan pengurus di lokasi.')
+      : (en ? 'Use the local reference below for visitor access and contact information.' : 'Gunakan rujukan setempat di bawah untuk informasi akses dan kontak kunjungan.')}</p>}
     {visit?.operator && <p class="mt-2"><strong>{en ? 'Management' : 'Pengelola'}</strong> · {visit.operator}{visit.managementSource && <> · <a href={visit.managementSource} class="underline">{en ? 'Management source' : 'Sumber pengelolaan'}</a></>}</p>}
+    {guide && <p class="mt-4 leading-8">{guide.context}</p>}
     <p class="mt-2"><a class="underline" href={place.source}>{en ? 'Destination information and local reference' : 'Informasi destinasi dan rujukan setempat'}</a></p>
   </section>
   {itinerary && <aside class="card p-5"><strong>{en ? 'Suggested itinerary' : 'Saran rute'}</strong><p class="mt-2"><a class="underline" href={itineraryPath(locale, itinerary.slug)}>{itinerary[locale].title}</a></p></aside>}
@@ -74,11 +84,13 @@ const faq = [
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'What to see and photograph' : 'Yang bisa dilihat dan difoto'}</h2>
+    {guide && <h3 class="mt-5 text-lg font-extrabold">{en ? 'Walking route' : 'Rute jalan kaki'}</h3>}
     <ol class="mt-4 list-decimal space-y-2 pl-5">
-      <li>{en ? 'Start at the entrance or drop-off point for' : 'Mulai dari pintu masuk atau titik turun'} {place.name}.</li>
+      <li>{guide?.walk ?? ((en ? 'Start at the entrance or drop-off point for ' : 'Mulai dari pintu masuk atau titik turun ') + place.name + '.')}</li>
       <li>{content.tip}</li>
       <li>{en ? 'Return to the pickup point agreed with your driver.' : 'Kembali ke titik penjemputan yang disepakati dengan pengemudi.'}</li>
     </ol>
+    {guide && <><h3 class="mt-5 text-lg font-extrabold">{en ? 'Photo viewpoint' : 'Sudut foto'}</h3><p class="mt-2 leading-7">{guide.photoPoint}</p></>}
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'Visitor ratings and map' : 'Ulasan pengunjung dan peta'}</h2>
@@ -86,11 +98,13 @@ const faq = [
       <strong>{format(value.score)}/5 · {value.rounded && (en ? 'about ' : 'sekitar ')}{format(value.reviews)} {en ? 'reviews' : 'ulasan'}</strong><br />
       <a class="underline" href={value.source}>{source}</a> · {dateLabel} {value.date[locale]}
     </p>)}
+    {listing && <p class="mt-3"><a class="underline" href={listing}>{en ? 'Open the Google Maps listing' : 'Buka profil tempat di Google Maps'} · {place.name}</a></p>}
     <p class="mt-3"><a class="underline" href={map}>{en ? 'Find reviews and the location on Google Maps' : 'Lihat ulasan dan lokasi di Google Maps'} · {place.name}</a></p>
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'Questions before visiting' : 'Pertanyaan sebelum berkunjung'}</h2>
     <div class="mt-4 space-y-3">
+      {guide && <details class="card p-5"><summary class="cursor-pointer font-extrabold">{guide.question}</summary><p class="mt-3 leading-7">{guide.answer}</p></details>}
       {faq.map(([q, a]) => <details class="card p-5"><summary class="cursor-pointer font-extrabold">{q}</summary><p class="mt-3 leading-7">{a}</p></details>)}
     </div>
   </section>
