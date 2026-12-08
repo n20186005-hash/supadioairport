@@ -3,6 +3,7 @@ import { locationLinks, type Destination } from '../data/destinations';
 import { itineraries, itineraryPath } from '../data/itineraries';
 import { destinationFieldGuides } from '../data/destination-field-guides';
 import { destinationStewardship } from '../data/destination-stewardship';
+import { suggestedMinutes, visitorPlan } from '../data/destination-planning';
 import { destinationPhotos } from '../data/destination-photos';
 import { destinationVisits, googleTravelRatings } from '../data/destination-visits';
 import type { Locale } from '../data/i18n';
@@ -26,6 +27,11 @@ const access = place.kind === 'worship'
   ? (en ? 'Ask the caretaker about visiting times and access during services.' : 'Tanyakan waktu kunjungan dan akses saat ibadah kepada pengurus.')
   : (en ? 'Check the destination listing for opening hours and any admission or activity fees before leaving.' : 'Cek jam buka serta biaya masuk atau kegiatan pada laman tujuan sebelum berangkat.');
 const visit = destinationVisits[place.slug];
+const plan = visitorPlan(place, locale);
+const minutes = suggestedMinutes[place.slug];
+const stay = city
+  ? (en ? 'For several city stops, stay in central Pontianak and group your visits by district. For an early flight, choose the Arteri Supadio corridor and book pickup the night before.' : 'Untuk beberapa tujuan kota, pilih pusat Pontianak dan kelompokkan kunjungan menurut kecamatan. Untuk penerbangan pagi, pilih koridor Arteri Supadio dan pesan penjemputan malam sebelumnya.')
+  : (en ? 'Stay along Arteri Supadio for an early flight. For a village-focused trip, choose accommodation that can arrange a round-trip car and confirm the drop-off on the reservation.' : 'Pilih koridor Arteri Supadio untuk penerbangan pagi. Untuk perjalanan beberapa desa, pilih penginapan yang dapat membantu memesan mobil pulang-pergi dan tulis titik turun saat memesan.');
 const historicalRating = visit?.rating;
 const travelRating = googleTravelRatings[place.slug];
 const format = (value: number) => value.toLocaleString(en ? 'en' : 'id-ID');
@@ -43,12 +49,24 @@ const faq = [
   [en ? 'What should I look for first?' : 'Apa yang sebaiknya dilihat dahulu?', content.tip],
   [en ? 'What should I check before leaving?' : 'Apa yang perlu dicek sebelum berangkat?', access],
   [en ? 'How do I get back to Supadio?' : 'Bagaimana cara kembali ke Supadio?', practical],
+  ...(guide ? [
+    [en ? 'How long is the on-site visit?' : 'Berapa lama waktu di lokasi?',
+      en ? `Allow ${minutes} minutes at the site, plus the ride from Supadio and time for pickup.` : `Siapkan ${minutes} menit di lokasi, di luar perjalanan dari Supadio dan waktu penjemputan.`],
+    [en ? 'How do I budget for the visit?' : 'Bagaimana menyiapkan biaya kunjungan?', visit?.admission?.[locale] ?? plan.fees],
+    [en ? 'What should I keep in mind on site?' : 'Apa yang perlu diperhatikan di lokasi?', plan.conduct],
+  ] : []),
   [en ? 'Where should I stay for this stop?' : 'Di mana sebaiknya menginap?', city
     ? (en ? 'Choose central Pontianak for a city itinerary or the Arteri Supadio corridor for an early flight.' : 'Pilih pusat Pontianak untuk agenda kota atau koridor Arteri Supadio untuk penerbangan pagi.')
     : (en ? 'Base yourself along Arteri Supadio when flying early. For a longer village visit, arrange a car in advance.' : 'Pilih koridor Arteri Supadio bila terbang pagi. Untuk kunjungan desa yang lebih lama, pesan mobil terlebih dahulu.')],
 ];
 ---
 <section class="mt-10 space-y-8">
+  {guide && <section id="visit-tips" class="grid gap-5 sm:grid-cols-2">
+    <div class="card p-5"><h2 class="text-xl font-extrabold">{en ? 'Planning your visit' : 'Saran kunjungan'}</h2>
+      <p class="mt-3 leading-7">{en ? `Allow ${minutes} minutes on site, excluding travel.` : `Sisihkan ${minutes} menit di lokasi, di luar waktu perjalanan.`}</p>
+      <p class="mt-2 leading-7">{plan.conduct}</p></div>
+    <div class="card p-5"><h2 class="text-xl font-extrabold">{en ? 'Highlights' : 'Daya tarik utama'}</h2><p class="mt-3 leading-7">{content.tip}</p></div>
+  </section>}
   <section id="about-destination" class:list={guide && "card p-6"}>
     <h2 class="text-2xl font-extrabold">{en ? 'About' : 'Tentang'} {place.name}</h2>
     <p class="mt-3 leading-8">{content.intro}</p>
@@ -63,23 +81,38 @@ const faq = [
   </section>
   {itinerary && <aside class="card p-5"><strong>{en ? 'Suggested itinerary' : 'Saran rute'}</strong><p class="mt-2"><a class="underline" href={itineraryPath(locale, itinerary.slug)}>{itinerary[locale].title}</a></p></aside>}
   {photo && <figure>
-    <img class="w-full rounded-2xl" src={photo.path} alt={(en ? 'View of ' : 'Pemandangan ') + place.name} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
-    <figcaption class="mt-2 text-sm text-ink/65">{place.name} · <a class="underline" href={photo.source}>{photo.credit}</a></figcaption>
+    <img class="w-full rounded-2xl" src={photo.path} alt={photo.caption?.[locale] ?? ((en ? 'View of ' : 'Pemandangan ') + place.name)} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+    <figcaption class="mt-2 text-sm text-ink/65">{photo.caption?.[locale] ?? place.name} · <a class="underline" href={photo.source}>{photo.credit}</a></figcaption>
   </figure>}
   <section class="card p-6">
     <h2 class="text-2xl font-extrabold">{en ? 'Visitor information' : 'Informasi kunjungan'}</h2>
-    <dl class="mt-4 grid gap-4 sm:grid-cols-[10rem_1fr]">
-      <dt class="font-bold">{en ? 'Address or entrance' : 'Alamat atau pintu masuk'}</dt><dd>{place.address}, {place.area}</dd>
-      <dt class="font-bold">{en ? 'Type' : 'Jenis'}</dt><dd>{kind}</dd>
-      {visit?.hours && <><dt class="font-bold">{en ? 'Opening hours' : 'Jam buka'}</dt><dd>{visit.hours[locale]}</dd></>}
-      {visit?.admission && <><dt class="font-bold">{en ? 'Admission' : 'Tiket masuk'}</dt><dd>{visit.admission[locale]}</dd></>}
-      <dt class="font-bold">{en ? 'Before you go' : 'Sebelum berangkat'}</dt><dd>{access}</dd>
-    </dl>
+    <table class="mt-4 w-full table-fixed text-left">
+      <tbody class="divide-y divide-ink/10">
+        <tr><th scope="row" class="w-2/5 py-3 pr-3 align-top">{en ? 'Address or entrance' : 'Alamat atau pintu masuk'}</th><td class="py-3">{place.address}, {place.area}</td></tr>
+        <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Region' : 'Wilayah'}</th><td class="py-3">{en ? 'West Kalimantan, Indonesia' : 'Kalimantan Barat, Indonesia'}</td></tr>
+        {minutes && <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Suggested time on site' : 'Saran waktu di lokasi'}</th><td class="py-3">{minutes} {en ? 'minutes' : 'menit'}</td></tr>}
+        <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Type' : 'Jenis'}</th><td class="py-3">{kind}</td></tr>
+        {visit?.hours && <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Opening hours' : 'Jam buka'}</th><td class="py-3">{visit.hours[locale]}</td></tr>}
+        {visit?.admission && <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Admission' : 'Tiket masuk'}</th><td class="py-3">{visit.admission[locale]}</td></tr>}
+        <tr><th scope="row" class="py-3 pr-3 align-top">{en ? 'Before you go' : 'Sebelum berangkat'}</th><td class="py-3">{access}</td></tr>
+      </tbody>
+    </table>
     {visit?.source && <p class="mt-4 text-sm"><a class="underline" href={visit.source}>{en ? 'Source for visitor information' : 'Sumber informasi kunjungan'}</a></p>}
+  </section>
+  <section class="grid gap-5 sm:grid-cols-2">
+    <div id="opening-hours" class="card p-5"><h2 class="text-xl font-extrabold">{en ? 'Opening hours and access' : 'Jam buka dan akses'}</h2>
+      <p class="mt-3 leading-7">{visit?.hours?.[locale] ?? plan.hours}</p></div>
+    <div id="admission" class="card p-5"><h2 class="text-xl font-extrabold">{en ? 'Admission and fees' : 'Tiket dan biaya'}</h2>
+      <p class="mt-3 leading-7">{visit?.admission?.[locale] ?? plan.fees}</p>
+      {plan.source && <a class="mt-2 inline-block underline" href={plan.source}>{en ? 'Opening and admission source' : 'Sumber jam buka dan tiket'}</a>}</div>
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'Getting there from Supadio' : 'Cara ke lokasi dari Supadio'}</h2>
     <p class="mt-3 leading-8">{practical}</p>
+    {guide && <p class="mt-2 leading-7">{city
+      ? (en ? 'From a city hotel, check the walking route before setting out, especially where major roads or river crossings separate stops. Use a car for longer transfers.' : 'Dari hotel di kota, cek jalur jalan kaki sebelum berangkat, terutama bila ada jalan besar atau penyeberangan sungai. Gunakan mobil untuk perpindahan yang lebih jauh.')
+      : (en ? 'Save the map offline and share the village and pickup pin with your driver. Add time for any onward transfer and keep the return ride separate from time at the site.' : 'Simpan peta luring dan bagikan nama desa serta pin jemput kepada pengemudi. Sisakan waktu untuk sambungan perjalanan dan hitung waktu pulang di luar waktu kunjungan.')}</p>}
+    <p class="mt-2 leading-7">{en ? 'Use this drop-off address' : 'Gunakan alamat turun ini'} · {place.address}, {place.area}.</p>
     <a class="mt-2 inline-block underline" href={directions}>{en ? 'Directions from the airport' : 'Rute dari bandara'}</a>
   </section>
   <section>
@@ -90,9 +123,13 @@ const faq = [
       <li>{content.tip}</li>
       <li>{en ? 'Return to the pickup point agreed with your driver.' : 'Kembali ke titik penjemputan yang disepakati dengan pengemudi.'}</li>
     </ol>
-    {guide && <><h3 class="mt-5 text-lg font-extrabold">{en ? 'Photo viewpoint' : 'Sudut foto'}</h3><p class="mt-2 leading-7">{guide.photoPoint}</p></>}
+    {guide && <><h3 class="mt-5 text-lg font-extrabold">{en ? 'Visit etiquette' : 'Tata tertib kunjungan'}</h3><p class="mt-2 leading-7">{plan.conduct}</p>
+      <h3 class="mt-5 text-lg font-extrabold">{en ? 'Photo viewpoint' : 'Sudut foto'}</h3><p class="mt-2 leading-7">{guide.photoPoint}</p></>}
   </section>
-  <section>
+  {guide && <section id="where-to-stay">
+    <h2 class="text-2xl font-extrabold">{en ? 'Where to stay' : 'Saran menginap'}</h2><p class="mt-3 leading-7">{stay}</p>
+  </section>}
+  <section id="visitor-reviews">
     <h2 class="text-2xl font-extrabold">{en ? 'Visitor ratings and map' : 'Ulasan pengunjung dan peta'}</h2>
     {ratings.map(({ value, source, dateLabel }) => value && <p class="mt-3">
       <strong>{format(value.score)}/5 · {value.rounded && (en ? 'about ' : 'sekitar ')}{format(value.reviews)} {en ? 'reviews' : 'ulasan'}</strong><br />
@@ -100,6 +137,14 @@ const faq = [
     </p>)}
     {listing && <p class="mt-3"><a class="underline" href={listing}>{en ? 'Open the Google Maps listing' : 'Buka profil tempat di Google Maps'} · {place.name}</a></p>}
     <p class="mt-3"><a class="underline" href={map}>{en ? 'Find reviews and the location on Google Maps' : 'Lihat ulasan dan lokasi di Google Maps'} · {place.name}</a></p>
+  </section>
+  <section id="location" class="card p-5">
+    <h2 class="text-2xl font-extrabold">{en ? 'Address and directions' : 'Alamat dan petunjuk arah'}</h2>
+    <p class="mt-3">{place.address}, {place.area}, {en ? 'West Kalimantan' : 'Kalimantan Barat'}</p>
+    <ul class="mt-3 space-y-2">
+      <li><a class="underline" href={map}>{en ? 'Find the attraction on Google Maps' : 'Cari objek wisata di Google Maps'}</a></li>
+      <li><a class="underline" href={directions}>{en ? 'Open airport-to-site directions' : 'Buka rute dari bandara ke lokasi'}</a></li>
+    </ul>
   </section>
   <section>
     <h2 class="text-2xl font-extrabold">{en ? 'Questions before visiting' : 'Pertanyaan sebelum berkunjung'}</h2>

@@ -1,4 +1,4 @@
-export const destinationPhotos: Record<string, { path: string; width: number; height: number; source: string; credit: string }> = {
+export const destinationPhotos: Record<string, { path: string; width: number; height: number; source: string; credit: string; caption?: { id: string; en: string } }> = {
   "aloe-vera-center": {
     "path": "/images/nearby/aloe-vera-center.webp",
     "width": 567,
@@ -229,5 +229,16 @@ export const destinationPhotos: Record<string, { path: string; width: number; he
     "height": 640,
     "source": "https://repository.untan.ac.id/3962/1/Cover-Bab1_E1011151044.pdf#page=22",
     "credit": "Alfianus Julianto · Universitas Tanjungpura (2023)"
+  },
+  "kakap-square": {
+    "path": "/images/nearby/kakap-square.webp",
+    "width": 959,
+    "height": 720,
+    "source": "https://sungaikakap.desa.id/artikel/2024/09/10/data-obyek-wisata-desa",
+    "credit": "Pemerintah Desa Sungai Kakap (2024)",
+    "caption": {
+      "id": "Suasana di kapal wisata Desa Sungai Kakap",
+      "en": "Aboard a Sungai Kakap village tour boat"
+    }
   }
 };
