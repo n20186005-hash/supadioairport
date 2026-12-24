@@ -47,7 +47,7 @@ export const shellCopy = {
       languageLabel: 'English',
       languageAria: 'Beralih ke bahasa Inggris',
       disclaimer: [
-        'Situs ini adalah proyek panduan informasi pengunjung independen dan nirlaba, tanpa hubungan kelembagaan dengan pemerintah, pengelola bandara, maskapai, atau organisasi resmi mana pun.',
+        'Situs ini adalah proyek panduan informasi pengunjung independen, tanpa hubungan kelembagaan dengan pemerintah, pengelola bandara, maskapai, atau organisasi resmi mana pun.',
         'Rujukan publik: profil Hubud Kemenhub, arsip Sekretariat Negara dan TNI AU, serta cuplikan lokasi Google Maps.',
         'Hak cipta foto: seluruh hak dan hak cipta gambar yang ditampilkan tetap berada pada fotografer atau pemegang hak masing-masing; kredit dan lisensi dicantumkan pada bagian sumber.',
         '© 2026 Panduan Supadio. Hak cipta dilindungi.'
@@ -89,7 +89,7 @@ export const shellCopy = {
       languageLabel: 'Bahasa Indonesia',
       languageAria: 'Switch to Indonesian',
       disclaimer: [
-        'This site is an independent, nonprofit visitor information project with no institutional affiliation to government bodies, airport operators, airlines, or any official organization.',
+        'This site is an independent visitor guide with no institutional affiliation to government bodies, airport operators, airlines, or any official organization.',
         'Public references include the Hubud Kemenhub profile, State Secretariat and Air Force archives, and a Google Maps location snapshot.',
         'Photo copyright remains with the respective photographers or rights holders; credits and licenses are listed in the sources section.',
         '© 2026 Supadio Guide. All rights reserved.'
