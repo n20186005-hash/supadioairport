@@ -2372,7 +2372,7 @@ export const TOPICS: Topic[] = [
         },
         {
           q: 'Apakah panduan ini memesan hotel?',
-          a: 'Tidak. Kami hanya menjelaskan pertimbangan; pemesanan dan verifikasi dilakukan ke properti langsung.'
+          a: 'Pemesanan kamar dilakukan di Trip.com atau langsung ke hotel. Hubungi hotel untuk memastikan jam dan biaya antar-jemput.'
         }
       ],
       related: ['hotel-terdekat', 'kedatangan-malam', 'sarapan-sebelum-terbang']
@@ -2411,7 +2411,7 @@ export const TOPICS: Topic[] = [
         },
         {
           q: 'Does this guide book hotels?',
-          a: 'No. We only explain considerations; booking and verification are done with the property directly.'
+          a: 'Book your room on Trip.com or directly with the hotel. Confirm airport transfer hours and fees directly with the hotel.'
         }
       ],
       related: ['hotel-terdekat', 'kedatangan-malam', 'sarapan-sebelum-terbang']
