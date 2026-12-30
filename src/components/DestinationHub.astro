@@ -19,6 +19,7 @@ const groups = [
     <p class="mt-5 text-lg leading-8">{intro}</p>
     <section class="mt-8">
       <h2 class="text-2xl font-extrabold">{en ? 'Suggested itineraries' : 'Saran rute wisata'}</h2>
+      <p class="mt-4"><a class="font-bold underline" href={itineraryPath(locale, 'pontianak-travel-map')}>{en ? 'Compare five routes on the Pontianak travel map' : 'Bandingkan lima rute di peta wisata Pontianak'}</a></p>
       <ul class="mt-4 grid gap-4 sm:grid-cols-2">
         {itineraries.map((itinerary) => <li class="card p-5"><a class="font-bold underline" href={itineraryPath(locale, itinerary.slug)}>{itinerary[locale].title}</a><p class="mt-2 text-sm leading-6">{itinerary[locale].description}</p></li>)}
       </ul>

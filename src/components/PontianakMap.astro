@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { destinations, topicDestinations, destinationPath, nearbyPaths } from '../data/destinations';
+import { itineraries, itineraryPath } from '../data/itineraries';
+import type { Locale } from '../data/i18n';
+import { routes } from '../data/pontianak-map';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (id: string, en: string) => locale === 'id' ? id : en;
+const paths = { id: '/rute/pontianak-travel-map/', en: '/en/routes/pontianak-travel-map/' };
+const topicBase = t('/topik/', '/en/topic/');
+const title = t('Peta wisata Pontianak dan Kubu Raya', 'Pontianak and Kubu Raya travel map');
+const description = t('Pilih satu dari lima rute dari Supadio atau pusat Pontianak. Bandingkan waktu, akses dan 15 tempat dari rumah adat hingga hutan bakau.', 'Choose from five routes starting at Supadio or in central Pontianak. Compare travel times and access for 15 stops from longhouses to mangroves.');
+function placeFor(slug: string) {
+  const topic = topicDestinations.find(p => p.slug === slug);
+  const place = topic ?? destinations.find(p => p.slug === slug);
+  if (!place) throw new Error('Missing place ' + slug);
+  return { ...place, href: topic ? topicBase + slug + '/' : destinationPath(locale, slug) };
+}
+const trips = routes.map((route, i) => {
+  const places = route.stops.map(stop => placeFor(stop.slug));
+  return { ...route, stops: route.stops.map((stop, j) => {
+    const origin = j ? places[j-1].query : i === 4 ? 'Pusat Kota Pontianak, Kalimantan Barat' : 'Bandara Supadio, Kubu Raya';
+    const query = new URLSearchParams({ api: '1', origin, destination: places[j].query, travelmode: stop.walk ? 'walking' : 'driving' });
+    return { ...stop, place: places[j], directions: 'https://www.google.com/maps/dir/?' + query };
+  }) };
+});
+const faq = [
+  [t('Bisa jalan-jalan saat transit singkat?', 'Can I fit this into a short layover?'), t('Hitung mundur dari batas lapor masuk maskapai, termasuk perjalanan kembali, antrean dan bagasi. Jika waktunya mepet, simpan rute untuk hari lain.', 'Work back from the airline’s check-in deadline, allowing for the return drive, queues and bags. Save the trip for another day if time is tight.')],
+  [t('Mana yang paling mudah tanpa mobil pribadi?', 'Which route works without my own car?'), t('Naik taksi ke Sylva, lanjut berjalan di Untan jika jalur terbuka dan pesan jemput di Digulis.', 'Take a taxi to Sylva, walk through Untan if the paths are open and request pickup at Digulis.')],
+  [t('Bagaimana jika hujan saat membawa anak?', 'What if it rains with children in tow?'), t('Lewati kolam dan mulai di museum setelah memastikan jam buka. Pilih PSP untuk singgah sebentar sebelum pulang.', 'Skip the pools and start at the museum after confirming opening times. Make PSP a short final stop.')],
+  [t('Perlu naik sampan untuk melihat Kapuas?', 'Do I need a boat to see the Kapuas?'), t('Tidak. Pilih mobil lewat jembatan atau langsung ke taman di Jalan Rahadi Oesman jika hanya ingin melihat sungai.', 'No. Take a car over the bridge or head straight to the park on Jalan Rahadi Oesman if the river is your only goal.')]
+];
+---
+<BaseLayout locale={locale} pageKey="nearby" alternatePaths={paths} title={title} description={description}>
+<main id="konten" class="container-site max-w-4xl py-12">
+  <a class="underline" href={nearbyPaths[locale]}>{t('Semua tempat wisata', 'All places to visit')}</a>
+  <h1 class="mt-4 text-4xl font-black tracking-tight md:text-5xl">{title}</h1>
+  <p class="my-5 text-lg leading-8">{t('Baru tiba di Supadio? Pilih satu rute sesuai waktu yang tersisa. Empat rute pertama dimulai di bandara dan berakhir di kota. Untuk kebun dan bakau di sebelah barat, menginaplah di Pontianak lalu berangkat pagi.', 'Just landed at Supadio? Pick one route to suit the time you have. The first four start at the airport and end in town. For the groves and mangroves to the west, stay in Pontianak overnight and leave early.')}</p>
+  <div class="grid gap-6 md:grid-cols-2">
+    <figure class="card p-3">
+      <svg viewBox="0 0 340 565" role="img" aria-labelledby="map-name" class="w-full">
+        <title id="map-name">{t('Urutan lima rute wisata', 'Five routes in visiting order')}</title>
+        <path d="M0 40 Q72 -4 140 29 T340 12" fill="none" stroke="#cae8e9" stroke-width="22"/>
+        <g fill="#103f49" font-size="15" font-weight="800"><text x="12" y="21">Pontianak · Kubu Raya</text><text x="262" y="39">Kapuas</text></g>
+        {trips.map((r,i) => <g transform={'translate(0 ' + (65+i*82) + ')'}>
+          <text x="8" fill={r.color} font-weight="800" font-size="16">{i+1} · {r[locale]}</text>
+          <path d="M55 26 Q115 8 170 26 T285 26" fill="none" stroke={r.color} stroke-width="3" stroke-dasharray="7 4"/>
+          {r.stops.map((s,j) => <g transform={'translate('+(55+j*115)+' 26)'} text-anchor="middle">
+            <circle r="11" fill={r.color}/><text y="5" fill="white" font-weight="bold" font-size="14">{j+1}</text>
+            <text y="32" font-size="14" fill="#10242d">{s.label}</text>
+          </g>)}
+        </g>)}
+        <g font-size="14" fill="#123e45" font-weight="bold">
+          <path d="M45 492 L191 495 L273 542" stroke="#89a19d" stroke-width="3" fill="none" stroke-dasharray="4 5"/>
+          <circle cx="45" cy="492" r="5"/><circle cx="191" cy="495" r="5"/><circle cx="273" cy="542" r="5"/>
+          <text x="8" y="517">Sungai Kakap</text><text x="144" y="483">Pontianak</text><text x="202" y="548">Supadio</text>
+          <path d="M311 501 V476 l-6 10 M311 476 l6 10" stroke="#123e45" stroke-width="2" fill="none"/>
+          <text x="305" y="470">{t('U','N')}</text>
+        </g>
+      </svg>
+      <figcaption class="text-sm">{t('Skema urutan, bukan skala jarak. Supadio berada di tenggara pusat kota.', 'Visit order, not to scale. Supadio is southeast of the city centre.')}</figcaption>
+    </figure>
+    <nav aria-label={title}>
+      {trips.map((r,i) => <a class="card mb-3 block p-4 font-bold underline" style={{color:r.color}} href={'#trip-'+(i+1)}>{i+1} · {r[locale]} · {r.h} {t('jam','h')}</a>)}
+      <p class="leading-7">{t('Durasi total mencakup jeda. Waktu per ruas adalah alokasi untuk perencanaan. Buka petunjuk arah untuk mengecek lalu lintas dan jalur pejalan kaki sebelum berangkat.', 'Totals include breaks. Each leg gives a planning allowance. Open the directions to check traffic and pedestrian access before setting out.')}</p>
+    </nav>
+  </div>
+  {trips.map((r,i) => <section class="mt-10" id={'trip-'+(i+1)}>
+    <h2 class="text-2xl font-extrabold" style={{color:r.color}}>{i+1} · {r[locale]} · {r.h} {t('jam','h')}</h2>
+    <p class="my-4 leading-7">{r.tip[locale]}</p>
+    <ol class="grid gap-4">
+      {r.stops.map((s,j) => <li class="card p-5 leading-7">
+        <h3 class="text-lg font-bold">{j+1}. <a href={s.place.href} class="underline">{s.place.name}</a></h3>
+        <p class="my-2 text-sm"><a class="underline" href={s.directions}>{s.walk ? t('Jalan kaki','Walk') : t('Mobil','Drive')} · {s.ride} {t('menit','min')}</a> · {t('Kunjungan','Visit')} {s.stay} {t('menit','min')}</p>
+        <p>{s[locale]}</p>
+        <a class="text-sm underline" href={s.place.source}>{t('Informasi resmi','Official listing')} · {s.label}</a>
+      </li>)}
+    </ol>
+    {(i===2 || i===4) && <p class="mt-3"><a class="underline" href={itineraryPath(locale,itineraries[i===2?0:1].slug)}>{itineraries[i===2?0:1][locale].title}</a></p>}
+  </section>)}
+  <section class="mt-10 space-y-3 leading-7">
+    <h2 class="text-2xl font-extrabold">{t('Sebelum berangkat','Before you go')}</h2>
+    <p><a class="underline" href={topicBase+'ke-pontianak/'}>{t('Transportasi dari Supadio','Transport from Supadio')}</a> · {t('Bandingkan tarif taksi dan kendaraan aplikasi. Simpan peta luring saat masih ada koneksi. Bawa rupiah pecahan kecil dan tanyakan apakah kartu diterima.','Compare taxi and ride app fares. Save offline maps while connected. Carry small rupiah notes and ask before relying on a card.')}</p>
+    <p>{t('Simpan salinan paspor, visa bila diperlukan, polis asuransi dan tiket secara luring. Periksa adaptor untuk','Keep offline copies of your passport, visa if required, insurance and tickets. Check your adapter for')} <a class="underline" href={t('https://www.indonesia.travel/id/id/general-information/plugs-electricity','https://www.indonesia.travel/id/en/general-information/plugs-electricity')}>{t('stopkontak tipe C dan F','type C and F sockets')}</a>.</p>
+    <p>{t('Pilih pagi untuk berjalan saat cuaca cerah. Jika hujan deras, tunda perjalanan ke desa. Kenakan pakaian sopan di tempat ibadah dan jaga tas di keramaian.', 'Walk in the morning in clear weather. Postpone the village trip in heavy rain. Dress modestly at places of worship and keep bags close in crowds.')} <a class="underline" href="https://polri.go.id/kontak/call-center-110">{t('Bantuan polisi','Police assistance')} 110</a>.</p>
+  </section>
+  <section class="mt-10 space-y-4 leading-7">
+    <h2 class="text-2xl font-extrabold">{t('Pertanyaan umum','Frequently asked questions')}</h2>
+    {faq.map(([question, answer]) => <div><h3 class="font-bold">{question}</h3><p>{answer}</p></div>)}
+  </section>
+</main>
+</BaseLayout>
